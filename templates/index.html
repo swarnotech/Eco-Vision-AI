@@ -1,360 +1,65 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoVision AI | Smart Waste Management</title>
-    <meta name="description" content="Classify waste intelligently using EcoVision AI.">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
+<form method="POST" action="/" enctype="multipart/form-data" id="uploadForm">
 
-<body>
+    <div class="upload-box">
 
-<header class="navbar">
-    <div class="container nav-content">
-        <a href="/" class="logo">
-            <span class="logo-icon">🌿</span>
-            <span>EcoVision<span class="logo-highlight"> AI</span></span>
-        </a>
+        <input
+            type="file"
+            id="imageInput"
+            name="image"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            required
+        >
 
-        <nav class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#scanner">AI Scanner</a>
-            <a href="#categories">Categories</a>
-            <a href="#about">About</a>
-        </nav>
+        <label for="imageInput">
+            Choose a Garbage Image
+        </label>
 
-        <a href="#scanner" class="nav-button">Try AI Scanner ↗</a>
-    </div>
-</header>
-
-<main>
-
-<section class="hero" id="home">
-    <div class="container hero-grid">
-
-        <div class="hero-text">
-            <div class="eyebrow">
-                <span class="status-dot"></span>
-                SMART WASTE MANAGEMENT SYSTEM
-            </div>
-
-            <h1>
-                A Cleaner Planet<br>
-                Starts With <span>Smart Sorting.</span>
-            </h1>
-
-            <p>
-                Meet EcoVision AI — an intelligent waste classification
-                system that uses machine learning and image recognition
-                to identify waste and encourage responsible recycling.
-            </p>
-
-            <div class="hero-actions">
-                <a href="#scanner" class="primary-button">Start Classifying →</a>
-                <a href="#about" class="secondary-button">Learn More</a>
-            </div>
-
-            <div class="hero-note">
-                ♻️ Making waste management smarter, one image at a time.
-            </div>
-        </div>
-
-        <div class="hero-visual">
-            <div class="visual-card">
-                <div class="visual-top">
-                    <span>🌱 ECO INTELLIGENCE</span>
-                    <span class="live-tag">● ACTIVE</span>
-                </div>
-
-                <div class="earth-illustration">🌍</div>
-
-                <h3>Think Green. Act Smart.</h3>
-                <p>Technology for a sustainable tomorrow.</p>
-
-                <div class="visual-bottom">
-                    <span>♻️ Reduce</span>
-                    <span>🌿 Reuse</span>
-                    <span>🌎 Recycle</span>
-                </div>
-            </div>
-
-            <div class="floating-leaf leaf-one">🍃</div>
-            <div class="floating-leaf leaf-two">🌿</div>
-        </div>
+        <p id="fileName">No image selected</p>
 
     </div>
-</section>
 
-<section class="stats-section">
-    <div class="container stats-grid">
-        <div class="stat">
-            <h2>6</h2>
-            <p>Waste Categories</p>
-        </div>
+    <button type="submit" id="analyzeButton">
+        Analyze Image
+    </button>
 
-        <div class="stat">
-            <h2>AI</h2>
-            <p>Image Recognition</p>
-        </div>
-
-        <div class="stat">
-            <h2>87.52%</h2>
-            <p>Model Validation Accuracy</p>
-        </div>
-
-        <div class="stat">
-            <h2>♻️</h2>
-            <p>Eco-Friendly Mission</p>
-        </div>
-    </div>
-</section>
-
-<section class="scanner-section" id="scanner">
-    <div class="container">
-
-        <div class="section-heading">
-            <span class="eyebrow">INTELLIGENT WASTE DETECTION</span>
-            <h2>Try Our <span>AI Waste Scanner</span></h2>
-            <p>Upload an image of waste and let our trained machine learning model identify its category.</p>
-        </div>
-
-        <div class="scanner-card">
-
-            <div class="scanner-header">
-                <div>
-                    <h3>Waste Classification</h3>
-                    <p>Upload an image to begin analysis</p>
-                </div>
-                <span class="scanner-icon">📸</span>
-            </div>
-
-            <form action="/" method="POST" enctype="multipart/form-data">
-
-                <label for="file" class="upload-area" id="uploadArea">
-                    <div class="upload-icon">☁️</div>
-                    <h3>Drop your image here</h3>
-                    <p>or <span>browse files</span> from your device</p>
-                    <small>Supported formats: JPG, JPEG, PNG</small>
-                    <div class="file-name" id="fileName">No image selected</div>
-                </label>
-
-                <input type="file"
-                       name="file"
-                       id="file"
-                       accept="image/png,image/jpeg,image/jpg"
-                       required
-                       hidden>
-
-                <button type="submit" class="primary-button analyze-button">
-                    Analyze with AI →
-                </button>
-
-            </form>
-
-            {% if message %}
-            <div class="message-box">
-                {{ message }}
-            </div>
-            {% endif %}
-
-            {% if image_url %}
-            <div class="result-section">
-
-                <div class="result-divider"></div>
-
-                <h3 class="result-title">Analysis Result</h3>
-
-                <div class="result-image">
-                    <img src="{{ image_url }}" alt="Uploaded waste image">
-                </div>
-
-                {% if prediction %}
-                <div class="prediction-card">
-                    <span class="result-label">PREDICTED CATEGORY</span>
-                    <h2>♻️ {{ prediction }}</h2>
-
-                    {% if confidence is not none %}
-                    <p>Confidence Score: <strong>{{ "%.2f"|format(confidence) }}%</strong></p>
-                    <div class="progress-track">
-                        <div class="progress-fill" style="width: {{ confidence }}%"></div>
-                    </div>
-                    {% endif %}
-                </div>
-                {% endif %}
-
-                {% if class_scores %}
-                <h3 class="scores-heading">Category Confidence Scores</h3>
-
-                <div class="scores-list">
-                    {% for item in class_scores %}
-                    <div class="score-item">
-                        <div class="score-info">
-                            <span>{{ item.name|title }}</span>
-                            <strong>{{ "%.2f"|format(item.score) }}%</strong>
-                        </div>
-                        <div class="progress-track">
-                            <div class="progress-fill" style="width: {{ item.score }}%"></div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-            </div>
-            {% endif %}
-
-        </div>
-    </div>
-</section>
-
-<section class="categories-section" id="categories">
-    <div class="container">
-
-        <div class="section-heading">
-            <span class="eyebrow">KNOW YOUR WASTE</span>
-            <h2>Six Categories. <span>One Greener Future.</span></h2>
-            <p>Our machine learning model identifies these six common waste categories.</p>
-        </div>
-
-        <div class="category-grid">
-
-            <div class="category-card">
-                <div class="category-icon">📦</div>
-                <h3>Cardboard</h3>
-                <p>Boxes and packaging materials. Keep clean and dry for recycling.</p>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">🍾</div>
-                <h3>Glass</h3>
-                <p>Bottles and glass containers that can often be recycled.</p>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">🥫</div>
-                <h3>Metal</h3>
-                <p>Cans and metal containers that can be recovered and reused.</p>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">📄</div>
-                <h3>Paper</h3>
-                <p>Newspapers, sheets and paper products suitable for recycling.</p>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">🧴</div>
-                <h3>Plastic</h3>
-                <p>Plastic bottles and packaging that require proper sorting.</p>
-            </div>
-
-            <div class="category-card">
-                <div class="category-icon">🗑️</div>
-                <h3>Trash</h3>
-                <p>Mixed or non-recyclable waste that needs proper disposal.</p>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-<section class="about-section" id="about">
-    <div class="container about-grid">
-
-        <div class="about-visual">
-            <div class="about-circle">
-                <span>🌍</span>
-                <h3>Our Planet,<br>Our Responsibility</h3>
-            </div>
-        </div>
-
-        <div class="about-text">
-            <span class="eyebrow">ABOUT THE PROJECT</span>
-            <h2>Technology Meets <span>Sustainability.</span></h2>
-
-            <p>
-                EcoVision AI is a smart waste management project designed
-                to make waste classification easier and more efficient.
-                It uses a machine learning model trained on waste images
-                to recognize different types of garbage.
-            </p>
-
-            <p>
-                By helping users identify waste categories, the system
-                aims to encourage proper waste segregation, recycling
-                awareness and environmentally responsible habits.
-            </p>
-
-            <div class="about-points">
-                <div>✓ AI-powered image classification</div>
-                <div>✓ Six waste categories</div>
-                <div>✓ Supports recycling awareness</div>
-            </div>
-        </div>
-
-    </div>
-</section>
-
-<section class="closing-section">
-    <div class="container">
-        <h2>Small Actions. Big Impact.</h2>
-        <p>Let's use technology to build a cleaner and greener tomorrow.</p>
-        <a href="#scanner" class="closing-button">Try EcoVision AI →</a>
-    </div>
-</section>
-
-</main>
-
-<footer class="footer">
-    <div class="container footer-content">
-        <a href="/" class="logo">
-            <span class="logo-icon">🌿</span>
-            <span>EcoVision<span class="logo-highlight"> AI</span></span>
-        </a>
-
-        <p>Smart Waste Management Through Artificial Intelligence.</p>
-        <p class="copyright">© 2026 EcoVision AI. Built for a greener future. ♻️</p>
-    </div>
-</footer>
+</form>
 
 <script>
-const fileInput = document.getElementById("file");
+const uploadForm = document.getElementById("uploadForm");
+const imageInput = document.getElementById("imageInput");
 const fileName = document.getElementById("fileName");
-const uploadArea = document.getElementById("uploadArea");
+const analyzeButton = document.getElementById("analyzeButton");
 
-fileInput.addEventListener("change", function () {
-    if (this.files.length > 0) {
-        fileName.textContent = "Selected: " + this.files[0].name;
-        uploadArea.classList.add("file-selected");
+imageInput.addEventListener("change", function () {
+
+    if (imageInput.files.length > 0) {
+
+        fileName.textContent = imageInput.files[0].name;
+
+        analyzeButton.disabled = false;
+
     } else {
+
         fileName.textContent = "No image selected";
-        uploadArea.classList.remove("file-selected");
+
     }
+
 });
 
-uploadArea.addEventListener("dragover", function (event) {
-    event.preventDefault();
-    uploadArea.classList.add("drag-active");
-});
+uploadForm.addEventListener("submit", function (event) {
 
-uploadArea.addEventListener("dragleave", function () {
-    uploadArea.classList.remove("drag-active");
-});
+    if (imageInput.files.length === 0) {
 
-uploadArea.addEventListener("drop", function (event) {
-    event.preventDefault();
-    uploadArea.classList.remove("drag-active");
+        event.preventDefault();
 
-    if (event.dataTransfer.files.length > 0) {
-        fileInput.files = event.dataTransfer.files;
-        fileInput.dispatchEvent(new Event("change"));
+        alert("Please select an image first.");
+
+        return;
     }
+
+    analyzeButton.disabled = true;
+    analyzeButton.textContent = "Analyzing Image...";
+
 });
 </script>
-
-</body>
-</html>
